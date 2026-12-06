@@ -29,7 +29,7 @@ import mimetypes
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -649,7 +649,8 @@ async def _mcp_jsonrpc_handler(request: Request, kit_stem: str | None = None):
         return JSONResponse(payload)
 
     if method.startswith("notifications/"):
-        return JSONResponse(status_code=202, content=None)
+        # MCP: a notification gets 202 Accepted with no body (not the JSON text "null").
+        return Response(status_code=202)
 
     if method == "initialize":
         return make_response({
